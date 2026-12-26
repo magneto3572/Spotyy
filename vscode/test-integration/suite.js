@@ -118,6 +118,49 @@ async function run() {
     await vscode.commands.executeCommand('spotyy.showPeers');
   });
 
+  // ── Lyrics, history, guide, mascot (0.0.9) ───────────────────────────────
+  await test('Spotyy view opens on each tab (Nearby, Lyrics, History)', async () => {
+    const views = ext.packageJSON.contributes.views;
+    assert.deepStrictEqual(views['spotyy-right'].map(v => v.id), ['spotyy.main']);
+    assert.deepStrictEqual(views.spotyy.map(v => v.id), ['spotyy.mainLeft']);
+    for (const [cmd, tab] of [['spotyy.showLyrics', 'lyrics'], ['spotyy.showHistory', 'history'], ['spotyy.showPeers', 'nearby']]) {
+      const before = api.getTab();
+      let err = 'none';
+      try { await vscode.commands.executeCommand(cmd); } catch (e) { err = String(e); }
+      const right = api.getTab();
+      await sleep(1500);
+      assert.strictEqual(api.getTab(), tab, `${cmd}: before=${before} right-after=${right} later=${api.getTab()} err=${err}`);
+    }
+  });
+
+  await test('status bar popup buttons are registered', async () => {
+    const all = await vscode.commands.getCommands(true);
+    for (const c of ['spotyy.setVolumeTo', 'spotyy.startFocusRoomFor', 'spotyy.inviteTeammate', 'spotyy.kickTeammate']) assert.ok(all.includes(c), c);
+  });
+
+  await test('How to Use guide opens in an editor tab', async () => {
+    await vscode.commands.executeCommand('spotyy.showGuide');
+    const tabs = () => vscode.window.tabGroups.all.flatMap(g => g.tabs).map(t => t.label);
+    await waitFor(() => tabs().includes('How to Use Spotyy'), `guide tab (tabs: ${JSON.stringify(tabs())})`);
+    await sleep(800);
+    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+  });
+
+  await test('every mascot character is offered and the preview dance runs', async () => {
+    const enumIds = ext.packageJSON.contributes.configuration.properties['spotyy.mascot.character'].enum;
+    for (const id of ['bear', 'cat', 'bunny', 'panda', 'dog', 'fox', 'hamster', 'koala', 'custom']) assert.ok(enumIds.includes(id), id);
+    const cfg = vscode.workspace.getConfiguration('spotyy.mascot');
+    const before = cfg.get('character');
+    for (const id of ['dog', 'fox', 'hamster', 'koala']) {
+      await cfg.update('character', id, vscode.ConfigurationTarget.Global);
+      await sleep(300);
+    }
+    await vscode.commands.executeCommand('spotyy.showLyrics');
+    await vscode.commands.executeCommand('spotyy.previewMascot');
+    await sleep(800);
+    await cfg.update('character', before, vscode.ConfigurationTarget.Global);
+  });
+
   // ── Spotify ───────────────────────────────────────────────────────────────
   let originalVolume = 50;
   let track = null;

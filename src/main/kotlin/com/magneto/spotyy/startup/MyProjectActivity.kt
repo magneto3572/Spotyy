@@ -17,6 +17,7 @@ import com.magneto.spotyy.spotify.SpotifyLinuxService
 import com.magneto.spotyy.spotify.SpotifyMacService
 import com.magneto.spotyy.spotify.SpotifyServiceFactory
 import com.magneto.spotyy.spotify.SpotifyWindowsService
+import com.magneto.spotyy.whatsnew.WhatsNewService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -37,7 +38,9 @@ class MyProjectActivity : ProjectActivity {
             }
 
             OnboardingService.maybeShow()
-            ReviewNudgeService.maybeShowReviewNudge(project)
+            // What's New first: it tells updates from fresh installs by keys the review nudge writes.
+            // One prompt per startup: if it showed, the review nudge waits for the next one.
+            if (!WhatsNewService.maybeShow(project)) ReviewNudgeService.maybeShowReviewNudge(project)
 
             val service = SpotifyServiceFactory.instance
             delay(2000)

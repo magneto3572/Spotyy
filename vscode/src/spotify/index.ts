@@ -1,5 +1,6 @@
 import { SpotifyLinuxService } from './linux';
 import { SpotifyMacService } from './mac';
+import { SpotifyWindowsService } from './windows';
 import { NOT_RUNNING, SpotifyPermissionProblem, SpotifyService, SpotifyState } from './types';
 
 export * from './types';
@@ -27,6 +28,8 @@ export function createSpotifyService(): SpotifyService {
       return new SpotifyMacService();
     case 'linux':
       return new SpotifyLinuxService();
+    case 'win32':
+      return new SpotifyWindowsService();
     default:
       return new NoOpSpotifyService();
   }

@@ -1,0 +1,41 @@
+/* History view (src/historyView.ts). */
+.pane-history {
+  --spotyy-green: #1ed760;
+  --spotyy-green-soft: rgba(30, 215, 96, 0.12);
+  --spotyy-muted: var(--vscode-descriptionForeground);
+  --spotyy-sep: var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.22)));
+  --spotyy-hover: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.10));
+}
+body.vscode-light .pane-history { --spotyy-green: #12a84a; --spotyy-green-soft: rgba(18, 168, 74, 0.10); }
+.pane-history * { box-sizing: border-box; }
+
+.pane-history button { font-family: inherit; cursor: pointer; }
+.pane-history button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.pane-history .header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px 8px; border-bottom: 1px solid var(--spotyy-sep);
+}
+.pane-history .titles { min-width: 0; }
+.pane-history .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane-history .subtitle { color: var(--spotyy-muted); font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane-history .message { text-align: center; padding: 36px 18px; }
+.pane-history .message .m-title { font-weight: 600; margin-bottom: 6px; }
+.pane-history .message .m-body { color: var(--spotyy-muted); }
+
+.pane-history { padding-bottom: 12px; }
+.pane-history .clear { background: transparent; border: none; color: var(--vscode-textLink-foreground); padding: 2px 4px; }
+.pane-history .clear:hover { text-decoration: underline; }
+.pane-history .day { color: var(--spotyy-muted); font-size: 0.8em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px 4px; }
+.pane-history .song {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: transparent; border: none; color: inherit; padding: 6px 14px;
+}
+.pane-history .song:hover { background: var(--spotyy-hover); }
+.pane-history .note { flex: none; width: 26px; height: 26px; border-radius: 6px; background: var(--spotyy-green-soft); color: var(--spotyy-green);
+  display: flex; align-items: center; justify-content: center; }
+.pane-history .song-text { min-width: 0; flex: 1; }
+.pane-history .song-title,
+.pane-history .song-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane-history .song-artist { color: var(--spotyy-muted); font-size: 0.88em; }
+.pane-history .time { flex: none; color: var(--spotyy-muted); font-size: 0.85em; }
+.pane-history .header > .subtitle { flex: none; }

@@ -14,6 +14,7 @@ import com.magneto.spotyy.onboarding.OnboardingService
 import com.magneto.spotyy.focus.RoomMember
 import com.magneto.spotyy.network.NetworkDiscoveryService
 import com.magneto.spotyy.network.VibeMatch
+import com.magneto.spotyy.nowplaying.NowPlayingService
 import com.magneto.spotyy.spotify.SpotifyState
 import java.awt.*
 import java.awt.geom.Arc2D
@@ -132,6 +133,8 @@ class MyStatusBarWidget : CustomStatusBarWidget {
             ApplicationManager.getApplication().executeOnPooledThread {
                 // Run Spotify communication on a background thread
                 val state = spotifyService.getCurrentTrack()
+                // Share with the side panel (lyrics) and song history — no extra Spotify calls
+                NowPlayingService.publish(state)
                 // Broadcast current playback state to the local network
                 NetworkDiscoveryService.broadcast(state.trackInfo ?: "", state.isPlaying)
                 // Ping Focus Room (keeps membership alive + expires room when timer ends)
@@ -573,6 +576,7 @@ class MyStatusBarWidget : CustomStatusBarWidget {
     private fun updateCurrentTrack() {
         ApplicationManager.getApplication().executeOnPooledThread {
             val state = spotifyService.getCurrentTrack()
+            NowPlayingService.publish(state)
             // Update UI on EDT
             ApplicationManager.getApplication().invokeLater {
                 updateUIWithState(state)
@@ -1447,6 +1451,9 @@ class MyStatusBarWidget : CustomStatusBarWidget {
 
     override fun install(statusBar: StatusBar) {
         this.statusBar = statusBar
+        // The mascot floats above the widget in the frame's layered pane; the status bar itself is unchanged.
+        // roaming stays over the Spotyy name and the track name (trackInfoLabel), never past them
+        com.magneto.spotyy.mascot.MascotOverlay.attach(panel, trackInfoLabel, this)
         // Initialize with the correct theme
         updateThemeState()
         updateIconsForTheme()
