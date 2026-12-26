@@ -53,6 +53,24 @@ function toDoubleOrNull(s: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Parses CURRENT_TRACK_SCRIPT output: running|state|volume|Artist - Track|position|duration. */
+export function parseMacTrack(result: string): SpotifyState {
+  const parts = splitLimit(result, '|', 6);
+  if (parts.length < 4) return { ...NOT_RUNNING };
+
+  const isRunning = parts[0] === '1';
+  const isPlaying = parts[1] === 'playing';
+  const volume = toIntOrNull(parts[2]) ?? 50;
+  const track = parts[3].trim();
+  const trackInfo = track !== '' ? track : null;
+  // AppleScript writes reals with the Mac's regional decimal separator ("83,5" on many systems)
+  const positionMs = Math.trunc((toDoubleOrNull(parts[4]?.trim().replace(',', '.')) ?? 0) * 1000);
+  // AppleScript duration is in milliseconds already
+  const durationMs = Math.trunc(toDoubleOrNull(parts[5]?.trim().replace(',', '.')) ?? 0);
+
+  return { isRunning, isPlaying, trackInfo, volume, positionMs, durationMs };
+}
+
 export class SpotifyMacService implements SpotifyService {
   /** Set once macOS Automation permission is denied for this process. */
   private automationBlocked = false;
@@ -65,19 +83,7 @@ export class SpotifyMacService implements SpotifyService {
     const result = await this.runAppleScript(CURRENT_TRACK_SCRIPT);
     if (result === null) return { ...NOT_RUNNING };
 
-    const parts = splitLimit(result, '|', 6);
-    if (parts.length < 4) return { ...NOT_RUNNING };
-
-    const isRunning = parts[0] === '1';
-    const isPlaying = parts[1] === 'playing';
-    const volume = toIntOrNull(parts[2]) ?? 50;
-    const track = parts[3].trim();
-    const trackInfo = track !== '' ? track : null;
-    const positionMs = Math.trunc((toDoubleOrNull(parts[4]) ?? 0) * 1000);
-    // AppleScript duration is in milliseconds already
-    const durationMs = toIntOrNull(parts[5]) ?? 0;
-
-    return { isRunning, isPlaying, trackInfo, volume, positionMs, durationMs };
+    return parseMacTrack(result);
   }
 
   async playPause(): Promise<void> {

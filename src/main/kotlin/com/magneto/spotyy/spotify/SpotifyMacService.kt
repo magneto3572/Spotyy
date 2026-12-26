@@ -46,18 +46,29 @@ class SpotifyMacService : SpotifyService {
             """.trimIndent()
         ) ?: return SpotifyState(false, false, null, 50)
 
-        val parts = result.split("|", limit = 6)
-        if (parts.size < 4) return SpotifyState(false, false, null, 50)
+        return parseCurrentTrack(result)
+    }
 
-        val isRunning  = parts[0] == "1"
-        val isPlaying  = parts[1] == "playing"
-        val volume     = parts[2].toIntOrNull() ?: 50
-        val trackInfo  = parts[3].trim().takeIf { it.isNotBlank() }
-        val positionMs = ((parts.getOrNull(4)?.toDoubleOrNull() ?: 0.0) * 1000).toLong()
-        // AppleScript duration is in milliseconds already
-        val durationMs = parts.getOrNull(5)?.toLongOrNull() ?: 0L
+    companion object {
+        /**
+         * Parses `running|state|volume|Artist - Track|position|duration` from the AppleScript above.
+         * AppleScript turns reals into text with the Mac's regional decimal separator, so on e.g.
+         * German or French systems the position arrives as "83,5": accept both "," and ".".
+         */
+        internal fun parseCurrentTrack(result: String): SpotifyState {
+            val parts = result.split("|", limit = 6)
+            if (parts.size < 4) return SpotifyState(false, false, null, 50)
 
-        return SpotifyState(isRunning, isPlaying, trackInfo, volume, positionMs, durationMs)
+            val isRunning  = parts[0] == "1"
+            val isPlaying  = parts[1] == "playing"
+            val volume     = parts[2].trim().toIntOrNull() ?: 50
+            val trackInfo  = parts[3].trim().takeIf { it.isNotBlank() }
+            val positionMs = ((parts.getOrNull(4)?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: 0.0) * 1000).toLong()
+            // AppleScript duration is in milliseconds already
+            val durationMs = parts.getOrNull(5)?.trim()?.replace(',', '.')?.toDoubleOrNull()?.toLong() ?: 0L
+
+            return SpotifyState(isRunning, isPlaying, trackInfo, volume, positionMs, durationMs)
+        }
     }
 
     private fun isSpotifyRunning(): Boolean {

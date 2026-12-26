@@ -1,0 +1,53 @@
+/* The Spotyy sidebar view (src/mainView.ts): a tab bar over three panes (Nearby, Lyrics, History).
+   Each pane's own styles live in peers.css / lyrics.css / history.css, scoped to .pane-<name>.
+   CSP: no inline styles, everything is a class. */
+:root {
+  --spotyy-green: #1ed760;
+  --spotyy-sep: var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.22)));
+  --spotyy-muted: var(--vscode-descriptionForeground);
+  --spotyy-hover: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.10));
+  /* room kept free at the bottom of every pane so the mascot never covers text */
+  --spotyy-mascot-room: 64px;
+}
+body.vscode-light { --spotyy-green: #12a84a; }
+body.vscode-high-contrast, body.vscode-high-contrast-light { --spotyy-sep: var(--vscode-contrastBorder); }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background, transparent);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
+  line-height: 1.35;
+}
+body.no-mascot { --spotyy-mascot-room: 0px; }
+
+.tabs {
+  flex: none; display: flex; gap: 2px; padding: 0 8px;
+  border-bottom: 1px solid var(--spotyy-sep);
+}
+.tab {
+  flex: 1; min-width: 0; background: transparent; border: none; cursor: pointer;
+  color: var(--spotyy-muted); font-family: inherit; font-size: inherit;
+  padding: 8px 4px 7px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tab:hover { color: var(--vscode-foreground); }
+.tab[aria-selected="true"] { color: var(--vscode-foreground); font-weight: 600; border-bottom-color: var(--spotyy-green); }
+.tab:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+
+.pane { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--spotyy-mascot-room); }
+.pane[hidden] { display: none !important; }
+.pane.pane-lyrics { overflow: hidden; padding-bottom: 0; }
+
+/* The mascot (media/mascot.js): bottom-right corner of the whole view, on every tab, never takes clicks. */
+.bop { position: fixed; right: 12px; bottom: 4px; width: 56px; height: 56px; pointer-events: none; z-index: 5; }
+.bop.hidden, .bop .hidden { display: none; }
+.bop-svg { width: 100%; height: 100%; overflow: visible; }
+.bop-img { position: absolute; left: 2px; bottom: 0; width: 52px; height: 52px; object-fit: contain; transform-origin: 50% 100%; }
+.bop-img.asleep { opacity: 0.6; }
+.bop-z { position: absolute; right: 0; top: 6px; color: #9FB4C8; font-weight: 700; font-family: sans-serif; }
+/* Spotyy view in the right-hand Side Bar: the corner nearest Spotyy's status bar controls */
+body.mascot-left .bop { left: 12px; right: auto; }

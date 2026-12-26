@@ -5,9 +5,8 @@
 (function () {
   'use strict';
 
-  // eslint-disable-next-line no-undef
-  const vscode = acquireVsCodeApi();
-  const app = document.getElementById('app');
+  const vscode = window.spotyyPane('nearby'); // see main.js
+  const app = vscode.root;
 
   /** Same 6-colour palette and hash as the JetBrains popup so avatars match across IDEs. */
   const AVATAR_PALETTE_SIZE = 6;
@@ -261,7 +260,7 @@
     }
 
     // Preserve scroll position and keyboard focus across full re-renders.
-    const scrollY = window.scrollY;
+    const scrollY = app.scrollTop;
     const active = document.activeElement;
     const focusKey = active && active !== document.body ? active.textContent + '|' + active.className : null;
 
@@ -285,10 +284,10 @@
         }
       }
     }
-    window.scrollTo(0, scrollY);
+    app.scrollTop = scrollY;
   }
 
-  window.addEventListener('message', function (event) {
+  vscode.onMessage(function (event) {
     const msg = event.data;
     if (msg && msg.type === 'state') render(msg.model);
   });

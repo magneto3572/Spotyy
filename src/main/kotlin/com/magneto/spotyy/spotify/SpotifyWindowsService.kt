@@ -42,7 +42,7 @@ class SpotifyWindowsService : SpotifyService {
         val result = runPowerShell(GET_TRACK_SCRIPT)
             ?: return SpotifyState(false, false, null, cachedVolume)
 
-        val parts = result.split("|", limit = 5)
+        val parts = result.removePrefix("\uFEFF").split("|", limit = 5)
         if (parts.size < 3) return SpotifyState(false, false, null, cachedVolume)
 
         val isRunning  = parts[0] == "1"
@@ -292,6 +292,10 @@ foreach (${'$'}s in ${'$'}mgr.GetSessions()) {
         // Format: isRunning|status|trackInfo|positionMs|durationMs
         // Volume is fetched separately via GET_VOLUME_SCRIPT to avoid blocking this path.
         private val GET_TRACK_SCRIPT = """
+# PowerShell 5.1 writes redirected stdout in the OEM code page, turning Hindi/Urdu/accented
+# track names into "????". Spotyy reads UTF-8, so switch the output encoding first.
+# UTF8Encoding(${'$'}false): no byte-order mark, which would otherwise prefix the first field.
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding ${'$'}false } catch {}
 $SMTC_SETUP
 if (-not ${'$'}session) {
     # No controllable SMTC session. Report not-running regardless of stray spotify

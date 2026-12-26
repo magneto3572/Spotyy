@@ -2,6 +2,8 @@ import * as vscode from 'vscode';
 import { SpotifyState } from './spotify/types';
 import { SpotyyPeer } from './network';
 import { FocusRoom } from './focusRoom';
+import type { PeersViewModel } from './viewModel';
+import { peersPopup, volumePopup } from './statusPopups';
 
 /** Peer/room info needed to render the peers item — mirrors the widget's peersButton states. */
 export interface PeersStatus {
@@ -35,7 +37,7 @@ export class SpotyyStatusBar implements vscode.Disposable {
     [this.logo, this.track, this.prev, this.playPause, this.next].forEach(i => this.setVisible(i, true));
   }
 
-  update(state: SpotifyState, status: PeersStatus): void {
+  update(state: SpotifyState, status: PeersStatus, model?: PeersViewModel): void {
     const config = vscode.workspace.getConfiguration('spotyy.statusBar');
 
     // Progress ring: one glyph per 1/RING_STEPS of the track (see scripts/gen-play-icons.mjs)
@@ -62,13 +64,19 @@ export class SpotyyStatusBar implements vscode.Disposable {
 
     if (config.get<boolean>('showVolume', true) && state.isRunning) {
       this.volume.text = state.volume === 0 ? '$(spotyy-mute)' : '$(spotyy-volume)';
-      this.volume.tooltip = `Volume: ${state.volume}%`;
+      this.setPopup(this.volume, volumePopup(state.volume));
       this.setVisible(this.volume, true);
     } else {
       this.setVisible(this.volume, false);
     }
 
     this.updatePeers(status);
+    if (model) {
+      // hovering the logo or the peers item opens the JetBrains-style peers popup
+      const md = peersPopup(model);
+      this.setPopup(this.logo, md);
+      this.setPopup(this.peers, md);
+    }
   }
 
   private updatePeers({ ghostMode, peers, songMatches, room }: PeersStatus): void {
@@ -79,17 +87,13 @@ export class SpotyyStatusBar implements vscode.Disposable {
       const n = room.members.size;
       item.text = `$(watch) ${room.formattedTime()}`;
       item.color = GREEN;
-      item.tooltip = `Focus Room · ${n} member${n !== 1 ? 's' : ''}`;
     } else if (ghostMode) {
       item.text = '$(eye-closed)';
-      item.tooltip = "Ghost mode — you're invisible";
     } else if (songMatches.length > 0) {
       item.text = `✦ ${peers.length}`;
       item.color = GREEN;
-      item.tooltip = `Vibing with ${songMatches[0].username}!`;
     } else if (peers.length > 0) {
       item.text = `$(person) ${peers.length}`;
-      item.tooltip = `${peers.length} people listening nearby`;
     } else {
       this.setVisible(item, false);
       return;
@@ -102,6 +106,14 @@ export class SpotyyStatusBar implements vscode.Disposable {
     return [this.logo, this.track, this.prev, this.playPause, this.next, this.volume, this.peers]
       .filter(i => this.shown.has(i))
       .map(i => i.text);
+  }
+
+  private readonly popups = new Map<vscode.StatusBarItem, string>();
+  /** Sets a hover popup, only when its text changed, so an open hover doesn't flicker on every refresh. */
+  private setPopup(i: vscode.StatusBarItem, markdown: string): void {
+    if (this.popups.get(i) === markdown) return;
+    this.popups.set(i, markdown);
+    i.tooltip = popup(markdown);
   }
 
   private setVisible(i: vscode.StatusBarItem, visible: boolean): void {
@@ -120,6 +132,13 @@ export class SpotyyStatusBar implements vscode.Disposable {
   dispose(): void {
     [this.logo, this.track, this.prev, this.playPause, this.next, this.volume, this.peers].forEach(i => i.dispose());
   }
+}
+
+/** A hover popup whose command links work (its text escapes all network data; no HTML). */
+function popup(markdown: string): vscode.MarkdownString {
+  const md = new vscode.MarkdownString(markdown, true);
+  md.isTrusted = true;
+  return md;
 }
 
 function truncate(s: string, max: number): string {

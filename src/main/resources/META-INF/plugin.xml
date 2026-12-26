@@ -4,82 +4,103 @@
     <vendor email="magneto3572@github.com" url="https://github.com/magneto3572/Spotyy">magneto3572</vendor>
 
     <description><![CDATA[
-      <h2>Spotyy — Spotify Controls + Team Music in Your IDE</h2>
+      <h2>Spotyy: Spotify controls and team music in your IDE</h2>
 
       <p>
-        Stay in the zone. <b>Spotyy</b> embeds Spotify playback controls directly into the JetBrains
-        status bar and lets you see what your teammates are listening to — all without leaving your editor.
+        Stay in the zone. <b>Spotyy</b> puts Spotify playback controls in the JetBrains status bar and shows
+        you what your teammates on the same Wi-Fi are listening to, so you never have to leave the editor.
+        A <b>Spotify</b>, <b>music</b> and <b>productivity</b> plugin for developers who code to music.
       </p>
 
-      <p><img src="https://raw.githubusercontent.com/magneto3572/Spotyy/main/src/main/resources/screenshot/screenshot3.png" width="600" alt="Spotyy — Listening nearby, Focus Room, Ghost mode"/></p>
+      <p><img src="https://raw.githubusercontent.com/magneto3572/Spotyy/main/src/main/resources/screenshot/screenshot3.png" width="600" alt="Spotyy: Listening nearby, Focus Room, Ghost mode"/></p>
 
       <p>
-        <b>Note:</b> Requires the Spotify desktop app to be installed and running.
-        Playback controls work on <b>macOS</b> (via AppleScript), <b>Linux</b> (via D-Bus / MPRIS2),
-        and <b>Windows 10 version 1903+</b> (via System Media Transport Controls).
-        The Spotify web player is not supported.
+        Spotyy talks to the <b>Spotify desktop app</b> through your operating system's own media controls:
+        AppleScript on <b>macOS</b>, D-Bus / MPRIS2 on <b>Linux</b> and System Media Transport Controls on
+        <b>Windows 10 1903+</b>. It doesn't use the Spotify Web API, so you don't need a Spotify login, API key
+        or Premium account. The Spotify web player isn't supported.
       </p>
 
       <hr/>
 
-      <h3>Playback Controls</h3>
+      <h3>Playback controls</h3>
       <ul>
-        <li><b>Play / Pause</b> — toggle playback instantly from the status bar</li>
-        <li><b>Previous &amp; Next track</b> — skip or rewind without leaving your IDE</li>
-        <li><b>Volume slider</b> — click the volume icon for an inline popup slider; auto-dismisses after 5 seconds</li>
-        <li><b>Now Playing</b> — live artist and track name in the status bar, refreshed every 3 seconds</li>
-        <li><b>Adaptive theming</b> — icons and colours automatically match your IDE's light or dark theme</li>
-        <li><b>Zero performance impact</b> — all Spotify communication runs on background threads</li>
+        <li><b>Now Playing</b>: the artist and track name in the status bar, refreshed every 3 seconds</li>
+        <li><b>Previous / Play-Pause / Next</b>: with a progress ring around the play button</li>
+        <li><b>Volume slider</b>: click the volume icon for an inline slider; it closes by itself after 5 seconds</li>
+        <li><b>Auto-launch</b>: press play while Spotify is closed and Spotyy starts it and begins playback</li>
+        <li><b>Theme-aware</b>: icons and colours follow your IDE's light or dark theme</li>
+        <li><b>Zero editor lag</b>: all Spotify communication runs on background threads</li>
       </ul>
 
       <hr/>
 
-      <h3>Team Music (Local Network)</h3>
+      <h3>Lyrics and song history</h3>
       <ul>
-        <li><b>Listening nearby</b> — see who on your network is currently playing music and what track</li>
-        <li><b>Vibe match</b> — get notified when you and a teammate are listening to the same song or artist</li>
-        <li><b>Focus Room</b> — start a shared countdown timer (25 / 45 / 60 min) and invite teammates to focus together; the host can remove members at any time</li>
-        <li><b>Nearby room visibility</b> — even if you haven't been invited, you can see that a Focus Room is running on your network, who's hosting it, how many members are in it, and how much time is left</li>
-        <li><b>Ghost mode</b> — hide yourself from the network so no one can see what you're listening to; automatically locked while you're in a Focus Room</li>
+        <li><b>Lyrics side panel</b>: lyrics for the current song from LRCLIB (free, no login or API key). On macOS and Linux the current line is highlighted and auto-scrolls karaoke-style; on Windows you get the full plain lyrics</li>
+        <li><b>Dancing mascots</b> above the status bar widget: a fluffy bear in headphones by default, or pick a cat, bunny, panda, puppy, fox, hamster or koala, or your own image or GIF. They dance while music plays (faster for faster songs), jump for joy when the song changes, and wait or nap when it's paused. Choose one, set its size (small, medium, large or a slider) or turn it off in Settings → Tools → Spotyy Mascot</li>
+        <li><b>Read lyrics in your script</b>: one click switches between the original script and Roman (English letters), Devanagari, Bengali, Gurmukhi (Punjabi), Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam (for example, Urdu or Punjabi lyrics in Roman, Hindi lyrics in Tamil letters). The words stay the same, the karaoke highlight keeps going and English lyrics are left as they are</li>
+        <li><b>Song history</b>: your last 50 songs from the past 7 days, grouped by day with play time; older songs drop off automatically and history never leaves your machine</li>
+        <li><b>How to Use guide</b>: the &#9432; button on the Spotyy panel (or Tools &rarr; Spotyy: How to Use) explains every feature</li>
+        <li>Open the <b>Spotyy</b> tool window on the right with one click, or use <b>Tools &rarr; Spotyy: Toggle Lyrics Panel</b>. The status bar stays unchanged.</li>
       </ul>
 
       <hr/>
 
-      <h3>Getting Started</h3>
+      <h3>Team music (local network)</h3>
+      <ul>
+        <li><b>Listening nearby</b>: see who on your network is playing music, and which track</li>
+        <li><b>Vibe match</b>: a highlight when you and a teammate play the same song (&#10022;) or the same artist (&#8764;), plus a daily vibe-match counter</li>
+        <li><b>Focus Rooms</b>: start a shared 25 / 45 / 60 minute countdown and privately invite teammates; the host can remove members or end the room for everyone</li>
+        <li><b>Nearby rooms</b>: even without an invite, see that a Focus Room is running, who's hosting, how many people are inside and how much time is left</li>
+        <li><b>Ghost mode</b>: stop broadcasting what you listen to; it's locked while you're in a Focus Room</li>
+        <li><b>Works with VS Code</b>: Spotyy for VS Code, Cursor, Windsurf and VSCodium uses the same protocol, so mixed teams see each other and share Focus Rooms</li>
+      </ul>
+
+      <hr/>
+
+      <h3>Getting started</h3>
       <ol>
         <li>Install <b>Spotyy</b> and restart your IDE.</li>
         <li>Open the <b>Spotify desktop app</b> and start playing a track.</li>
-        <li>Open any project — the Spotyy widget appears automatically in the <b>bottom status bar</b>.</li>
-        <li>Click the <b>👥</b> or <b>✦</b> button in the status bar to open the team panel.</li>
-        <li>Use the playback buttons to control music and the volume icon to adjust level.</li>
+        <li>Open any project. The Spotyy widget appears in the <b>bottom status bar</b>.</li>
+        <li>Click the <b>team button</b> next to the playback controls to see who's listening nearby, start a Focus Room or turn on Ghost mode.</li>
       </ol>
+      <p>A first-run guide checks your setup and walks you through any OS permission that's needed.</p>
 
       <hr/>
 
       <h3>Requirements</h3>
       <ul>
-        <li><b>macOS</b> 10.15 Catalina or later — or — <b>Linux</b> with D-Bus (any modern distro) — or — <b>Windows 10</b> version 1903 (May 2019 Update) or later</li>
-        <li>Spotify desktop application (installed and running)</li>
-        <li>Any JetBrains IDE: IntelliJ IDEA, Android Studio, PyCharm, WebStorm, CLion, GoLand, Rider, and more</li>
-        <li>All users on the <b>same local network</b> (office Wi-Fi, shared LAN) to see each other</li>
+        <li><b>macOS</b> 10.15 or later, <b>Linux</b> with D-Bus (any modern distro), or <b>Windows 10</b> version 1903 or later</li>
+        <li>The Spotify desktop app, installed and running</li>
+        <li>Any JetBrains IDE 2023.1 or later: IntelliJ IDEA, Android Studio (Giraffe+), PyCharm, WebStorm, CLion, GoLand, Rider and more</li>
+        <li>For team features: everyone on the <b>same local network</b> (office Wi-Fi, shared LAN) with UDP port 57372 allowed</li>
       </ul>
 
       <h3>Permissions</h3>
       <p>
-        <b>macOS:</b> On first launch, macOS may ask for <b>Automation permission</b> so the IDE can control Spotify.
-        If the widget shows no track information, open
-        <b>System Settings → Privacy &amp; Security → Automation</b>
-        and enable Spotify access for your IDE.
+        <b>macOS:</b> on first launch, macOS may ask for <b>Automation permission</b> so the IDE can control Spotify.
+        If the widget shows no track, open <b>System Settings &rarr; Privacy &amp; Security &rarr; Automation</b>
+        and enable Spotify for your IDE.
       </p>
       <p>
-        <b>Linux:</b> Spotify is controlled via the standard D-Bus MPRIS2 interface — no extra permissions needed.
-        Optionally install <code>playerctl</code> for more reliable metadata parsing
+        <b>Linux:</b> Spotify is controlled through the standard D-Bus MPRIS2 interface; no extra permissions are needed.
+        Installing <code>playerctl</code> makes metadata more reliable
         (<code>sudo apt install playerctl</code> / <code>sudo dnf install playerctl</code>).
+        The Snap build of Spotify blocks D-Bus access; Spotyy detects this and offers the commands to switch to the official package.
       </p>
       <p>
-        <b>Windows:</b> Spotyy reads Spotify via the Windows System Media Transport Controls (SMTC) API —
-        no extra permissions needed. Requires Windows 10 version 1903 or later and the Spotify desktop app
-        (either the direct download or Microsoft Store version).
+        <b>Windows:</b> Spotyy reads Spotify through the System Media Transport Controls (SMTC) API; no extra
+        permissions are needed. Both the direct-download and Microsoft Store builds of Spotify work. The volume slider
+        controls the system master volume.
+      </p>
+
+      <h3>Privacy</h3>
+      <p>
+        The team features broadcast your OS username and current track over UDP to your local subnet only.
+        Ghost mode turns broadcasting off. The only internet request is the lyrics lookup (song title, artist and
+        length sent to LRCLIB) while the Lyrics panel is open. Song history is stored locally only.
       </p>
 
       <hr/>
@@ -91,6 +112,16 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <h2>0.0.8</h2>
+      <ul>
+        <li><b>Lyrics side panel</b>: lyrics for the current song from LRCLIB, highlighted line by line on macOS and Linux (plain lyrics on Windows)</li>
+        <li><b>Read lyrics in 11 scripts</b>: original, Roman, Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam. Hindi, Urdu, Punjabi and South Indian lyrics can be read in any of them</li>
+        <li><b>Song history</b>: your last 50 songs from the past 7 days, stored only on your machine</li>
+        <li><b>Dancing mascots</b>: eight characters (Toffee, Miso, Mochi, Bao, Biscuit, Jalebi, Laddoo, Kulfi) or your own image or GIF, above the status bar widget</li>
+        <li><b>How to Use guide</b>: the &#9432; button on the Spotyy panel, or Tools &rarr; Spotyy: How to Use</li>
+        <li>What's New popup after updates; review prompt now waits a week and only appears if you've played music</li>
+        <li>Fixes: song position on Macs that use a decimal comma; Hindi and Urdu song names on Windows</li>
+      </ul>
       <h2>0.0.7</h2>
       <p><b>Spotyy for VS Code</b> — Spotyy is now also available for VS Code, Cursor, Windsurf and VSCodium. Both plugins speak the same protocol, so JetBrains and VS Code users on the same network see each other and share Focus Rooms.</p>
       <ul>
@@ -140,5 +171,32 @@
                                 implementation="com.magneto.spotyy.statusbar.MyStatusBarWidgetFactory"/>
         <postStartupActivity implementation="com.magneto.spotyy.startup.MyProjectActivity" />
         <notificationGroup id="Spotyy" displayType="BALLOON" />
+        <notificationGroup id="Spotyy Updates" displayType="STICKY_BALLOON" />
+        <applicationConfigurable parentId="tools" id="spotyy.mascot" displayName="Spotyy Mascot"
+                                 instance="com.magneto.spotyy.mascot.MascotConfigurable"/>
+        <toolWindow id="Spotyy" anchor="right" secondary="false"
+                    icon="/icons/spotyy_toolwindow.svg"
+                    factoryClass="com.magneto.spotyy.toolwindow.SpotyyToolWindowFactory"/>
     </extensions>
+
+    <actions>
+        <action id="Spotyy.ToggleLyrics"
+                class="com.magneto.spotyy.toolwindow.ToggleLyricsAction"
+                text="Spotyy: Toggle Lyrics Panel"
+                description="Open or close the Spotyy lyrics and song history panel">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="Spotyy.ShowGuide"
+                class="com.magneto.spotyy.help.ShowGuideAction"
+                text="Spotyy: How to Use"
+                description="Open the Spotyy guide: every feature and where to find it">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="Spotyy.PreviewMascotDance"
+                class="com.magneto.spotyy.mascot.MascotPreviewAction"
+                text="Spotyy: Preview Mascot Dance"
+                description="Make the Spotyy mascot dance for 15 seconds without music (to try a custom image or GIF)">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>

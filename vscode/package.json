@@ -1,8 +1,8 @@
 {
   "name": "spotyy",
   "displayName": "Spotyy",
-  "description": "Spotify controls in your status bar, plus see what teammates on your Wi-Fi are listening to and focus together in Focus Rooms.",
-  "version": "0.0.8",
+  "description": "Spotify controls in your status bar, synced lyrics (Roman / Devanagari / original script), a 7-day song history, and see what teammates on your Wi-Fi are listening to in Focus Rooms.",
+  "version": "0.0.9",
   "publisher": "magneto3572",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "media/icon.png",
@@ -29,12 +29,15 @@
   "keywords": [
     "spotify",
     "music",
+    "productivity",
     "player",
     "now playing",
     "focus",
     "pomodoro",
     "team",
-    "lan"
+    "lan",
+    "lyrics",
+    "history"
   ],
   "extensionKind": [
     "ui"
@@ -45,6 +48,12 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "spotyy.showGuide",
+        "title": "How to Use",
+        "category": "Spotyy",
+        "icon": "$(info)"
+      },
       {
         "command": "spotyy.playPause",
         "title": "Play / Pause",
@@ -94,6 +103,31 @@
         "command": "spotyy.leaveFocusRoom",
         "title": "Leave Focus Room",
         "category": "Spotyy"
+      },
+      {
+        "command": "spotyy.showLyrics",
+        "title": "Show Lyrics",
+        "category": "Spotyy"
+      },
+      {
+        "command": "spotyy.showHistory",
+        "title": "Show Song History",
+        "category": "Spotyy"
+      },
+      {
+        "command": "spotyy.clearHistory",
+        "title": "Clear Song History",
+        "category": "Spotyy"
+      },
+      {
+        "command": "spotyy.chooseMascot",
+        "title": "Choose Mascot…",
+        "category": "Spotyy"
+      },
+      {
+        "command": "spotyy.previewMascot",
+        "title": "Preview Mascot Dance",
+        "category": "Spotyy"
       }
     ],
     "viewsContainers": {
@@ -103,14 +137,30 @@
           "title": "Spotyy",
           "icon": "media/activity.svg"
         }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "spotyy-right",
+          "title": "Spotyy",
+          "icon": "media/activity.svg"
+        }
       ]
     },
     "views": {
+      "spotyy-right": [
+        {
+          "type": "webview",
+          "id": "spotyy.main",
+          "name": "Spotyy",
+          "when": "!spotyy.viewLeft"
+        }
+      ],
       "spotyy": [
         {
           "type": "webview",
-          "id": "spotyy.peers",
-          "name": "Listening Nearby"
+          "id": "spotyy.mainLeft",
+          "name": "Spotyy",
+          "when": "spotyy.viewLeft"
         }
       ]
     },
@@ -127,6 +177,76 @@
           "type": "boolean",
           "default": true,
           "description": "Show the volume control in the status bar."
+        },
+        "spotyy.mascot.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Spotyy's dancing mascot in the bottom corner of the Spotyy view. It dances while music plays and sleeps when it stops."
+        },
+        "spotyy.mascot.character": {
+          "type": "string",
+          "default": "bear",
+          "enum": [
+            "bear",
+            "cat",
+            "bunny",
+            "panda",
+            "dog",
+            "fox",
+            "hamster",
+            "koala",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "Toffee, the fluffy bear (default)",
+            "Miso, the cat",
+            "Mochi, the bunny",
+            "Bao, the panda",
+            "Biscuit, the puppy",
+            "Jalebi, the fox",
+            "Laddoo, the hamster",
+            "Kulfi, the koala",
+            "Your own image or GIF (set Custom Image)"
+          ],
+          "markdownDescription": "Which mascot dances in the Spotyy view. All wear headphones. Also: **Spotyy: Choose Mascot…**"
+        },
+        "spotyy.mascot.size": {
+          "type": "number",
+          "default": 100,
+          "minimum": 50,
+          "maximum": 200,
+          "markdownDescription": "Mascot size in percent: `75` small, `100` medium, `140` large, anything from `50` to `200`. Also: **Spotyy: Choose Mascot…** → Size…"
+        },
+        "spotyy.mascot.movement": {
+          "type": "string",
+          "default": "roaming",
+          "enum": [
+            "roaming",
+            "fixed"
+          ],
+          "enumDescriptions": [
+            "Walks left and right along the bottom of the Spotyy view while it dances",
+            "Dances in one place, in the corner of the Spotyy view"
+          ],
+          "markdownDescription": "How the mascot moves: `roaming` walks left and right while it dances, `fixed` stays in the corner. Also: **Spotyy: Choose Mascot…** → Movement…"
+        },
+        "spotyy.mascot.customImage": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to your own PNG, GIF or JPG (up to 8 MB), shown when **Character** is `custom`. Animated GIFs keep their animation and also hop along to the music."
+        },
+        "spotyy.view.location": {
+          "type": "string",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "default": "right",
+          "enumDescriptions": [
+            "Secondary Side Bar (right), so the mascot dances just above Spotyy's status bar controls, like in JetBrains IDEs",
+            "Primary Side Bar (left), under the Spotyy logo in the Activity Bar"
+          ],
+          "markdownDescription": "Where the Spotyy view (Nearby, Lyrics, History) opens. **right** keeps the dancing mascot just above Spotyy's status bar controls. VS Code older than 1.106 always uses **left**."
         }
       }
     },
@@ -1090,6 +1210,15 @@
           "fontCharacter": "\\E9C0"
         }
       }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "spotyy.showGuide",
+          "when": "view == spotyy.main || view == spotyy.mainLeft",
+          "group": "navigation"
+        }
+      ]
     }
   },
   "scripts": {
